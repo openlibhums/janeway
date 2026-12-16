@@ -68,7 +68,7 @@ def send_editor_unassigned_notice(request, email_data, assignment, skip=False):
         }
 
         core_email.send_email(
-            request.user,
+            assignment.editor,
             email_data,
             request,
             article=article,
