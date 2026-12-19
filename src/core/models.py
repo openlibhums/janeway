@@ -936,7 +936,7 @@ class Account(AbstractBaseUser, PermissionsMixin):
         )
         request = utils_logic.get_current_request()
         if request and request.journal:
-            articles.filter(journal=request.journal)
+            articles = articles.filter(journal=request.journal)
 
         return articles
 
