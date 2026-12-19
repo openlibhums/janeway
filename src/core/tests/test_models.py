@@ -49,6 +49,25 @@ class TestAccount(TestCase):
         except models.Account.DoesNotExist:
             self.fail("User account has not been created.")
 
+    def test_published_articles_limited_to_request_journal(self):
+        author = helpers.create_user("published_author@example.org")
+        articles = []
+        for journal in (self.journal_one, self.journal_two):
+            article = helpers.create_article(
+                journal,
+                stage=submission_models.STAGE_PUBLISHED,
+                date_published=FROZEN_DATETIME_20210101,
+            )
+            helpers.create_frozen_author(article, author=author)
+            articles.append(article)
+
+        request = helpers.Request()
+        with patch("core.models.utils_logic.get_current_request", return_value=request):
+            request.journal = self.journal_one
+            self.assertCountEqual(author.published_articles(), articles[:1])
+            request.journal = None
+            self.assertCountEqual(author.published_articles(), articles)
+
     def test_username_normalised(self):
         email = "TEST@test.com"
         data = {

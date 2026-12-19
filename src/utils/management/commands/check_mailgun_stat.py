@@ -71,7 +71,7 @@ class Command(BaseCommand):
                     object_id=article.pk,
                 )
             if email_log_id:
-                email_logs.filter(pk=email_log_id)
+                email_logs = email_logs.filter(pk=email_log_id)
 
             for log in email_logs:
                 event_dict = get_logs(log.message_id.replace("<", "").replace(">", ""))

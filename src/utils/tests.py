@@ -1654,6 +1654,25 @@ class CheckMailgunStatCommandTests(TestCase):
         self.log_entry.refresh_from_db()
         self.assertEqual(self.log_entry.message_status, "accepted")
 
+    @override_settings(ENABLE_ENHANCED_MAILGUN_FEATURES=True)
+    @mock.patch("utils.management.commands.check_mailgun_stat.get_logs")
+    def test_email_log_id_limits_check_to_one_entry(self, get_logs):
+        get_logs.return_value = {"items": [{"event": "delivered"}]}
+        other_entry = models.LogEntry.add_entry(
+            "Test Log Entry",
+            "This is another fake log entry",
+            level="Info",
+            is_email=True,
+            subject="This is all just a test",
+            message_id="67890",
+        )
+        call_command("check_mailgun_stat", email_log_id=self.log_entry.pk)
+        get_logs.assert_called_once_with("12345")
+        self.log_entry.refresh_from_db()
+        other_entry.refresh_from_db()
+        self.assertTrue(self.log_entry.status_checks_complete)
+        self.assertFalse(other_entry.status_checks_complete)
+
 
 class DefaultSettingsIntegrityTests(TestCase):
     """Guards against malformed entries in journal_defaults.json.
