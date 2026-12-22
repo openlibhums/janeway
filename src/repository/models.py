@@ -1564,10 +1564,7 @@ class PreprintVersion(models.Model):
         ):
             return self.render_excel()
 
-        return format_html(
-            "<p>Preview not available for this file type: {}</p>",
-            mime_type,
-        )
+        return ""
 
     def render_pdf(self):
         pdf_view_url = reverse(
