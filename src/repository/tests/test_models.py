@@ -7,13 +7,24 @@ from datetime import timedelta
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 from django.core.files.uploadedfile import SimpleUploadedFile
 
 from utils.testing import helpers
 from submission import models as sm
 from repository import models as rm
+
+
+class TestPreprintVersionPreview(SimpleTestCase):
+    @mock.patch("repository.models.os.path.exists", return_value=True)
+    def test_unsupported_file_has_no_preview(self, mock_exists):
+        preprint_file = rm.PreprintFile(
+            file="document.docx",
+            mime_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        )
+        version = rm.PreprintVersion(file=preprint_file)
+        self.assertEqual(version.render(), "")
 
 
 class TestModels(TestCase):
