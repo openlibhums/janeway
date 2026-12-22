@@ -3,11 +3,13 @@ __author__ = "Mauro Sanchez"
 __license__ = "AGPL v3"
 __maintainer__ = "Birkbeck Centre for Technology and Publishing"
 
+from unittest.mock import PropertyMock, patch
 from urllib.parse import unquote_plus
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils.http import urlencode
 from django.utils import timezone
+from django.utils.safestring import mark_safe
 
 from freezegun import freeze_time
 from xml.etree import ElementTree as ET
@@ -101,6 +103,24 @@ class TestOAIViews(TestCase):
             reverse("OAI_list_records"), SERVER_NAME="testserver"
         )
         self.assertXMLEqual(expected, response.content.decode())
+
+    @override_settings(URL_CONFIG="domain")
+    @freeze_time(FROZEN_DATETIME_2012)
+    def test_list_records_dc_escapes_page_range(self):
+        page_range = "1-3 & 5-7"
+        with patch.object(
+            sm_models.Article,
+            "page_range",
+            new_callable=PropertyMock,
+            return_value=mark_safe(page_range),
+        ):
+            response = self.client.get(
+                reverse("OAI_list_records"), SERVER_NAME="testserver"
+            )
+
+        record = ET.fromstring(response.content)
+        extent = record.find(".//{http://purl.org/dc/elements/1.1/}format.extent")
+        self.assertEqual(extent.text, page_range)
 
     @override_settings(URL_CONFIG="domain")
     @freeze_time(FROZEN_DATETIME_2012)
