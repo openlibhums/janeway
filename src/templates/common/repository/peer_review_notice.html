@@ -1,0 +1,7 @@
+{% if preprint.submission_type.hide_peer_review_notice %}
+    This is a {{ object_name }}.
+{% elif preprint.article.is_published and preprint.article.peer_reviewed %}
+    This is a {{ object_name }} and has a peer-reviewed published version.
+{% else %}
+    This is a {{ object_name }} and has not been peer reviewed.
+{% endif %}

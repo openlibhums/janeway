@@ -19,8 +19,7 @@
             {% include "repository/elements/submission_type_pill.html" %}
             <h1>{{ preprint.title|safe }}</h1>
             <p>
-                This is a {{ preprint.submission_type.name }} and has not been
-                peer reviewed.
+                {% include "common/repository/peer_review_notice.html" with object_name=preprint.submission_type.name|default:request.repository.object_name %}
                 {% if preprint.doi %}
                     The published version of this
                     {{ preprint.submission_type.name }} is available:

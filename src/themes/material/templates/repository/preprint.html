@@ -33,7 +33,7 @@
         <div class="col m7">
             <div itemprop="articleBody" id="pdf">
                 <p class="preprint-text">
-                    This is a {{ request.repository.object_name }} and has not been peer reviewed.
+                    {% include "common/repository/peer_review_notice.html" with object_name=request.repository.object_name %}
                     {% if preprint.doi %}
                         The published version of this {{ request.repository.object_name }} is available: 
                         {% include "elements/doi_display.html" with doi=preprint.doi title=preprint.title %}
@@ -56,8 +56,6 @@
                 {% else %}
                     <div class="preprint-content">
                         {% if preprint.current_version.file %}
-                            <p>This {{ request.repository.object_name }} has no
-                                visible version.</p>
                             <a href="{% url 'repository_file_download' preprint.id preprint.current_version.file.id %}"
                                class="waves-effect waves-light btn">
                                 {{ request.repository.object_name }}
