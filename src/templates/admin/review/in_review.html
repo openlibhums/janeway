@@ -71,9 +71,15 @@
                                             <div class="large-3 columns{% if forloop.last %} end{% endif %}">
                                                 <div class="callout breakdown file" data-equalizer-watch>
                                                     <div class="callout-title">
-                                                        <h4>{{ file.label }}</h4>
+                                                        <h4 class="wrap-long-text">{{ file.label|default:file.original_filename }}</h4>
                                                     </div>
-                                                    <p>{{ file.original_filename }}</p>
+                                                    <p>
+                                                        {% if file.label %}
+                                                            {{ file.original_filename }}
+                                                        {% else %}
+                                                            {% trans "No label" %}
+                                                        {% endif %}
+                                                    </p>
                                                     <ul class="menu">
                                                         <li>
                                                             <a href="{% url 'editor_file_download' article.id file.id %}"><span
