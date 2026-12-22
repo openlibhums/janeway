@@ -3,8 +3,9 @@ __author__ = "Andy Byers, Mauro Sanchez & Joseph Muller"
 __license__ = "AGPL v3"
 __maintainer__ = "Birkbeck Centre for Technology and Publishing"
 
-from django.test import Client, TestCase, override_settings
+from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.shortcuts import reverse
+from django.template.loader import render_to_string
 from django.utils import timezone
 from django.core import mail
 from django.urls.base import clear_script_prefix
@@ -13,6 +14,7 @@ from utils.testing import helpers
 from utils.install import update_settings
 from core import models as cm
 from repository import models as rm, install
+from submission import models as sm
 from freezegun import freeze_time
 
 from dateutil import tz
@@ -20,6 +22,42 @@ from dateutil import tz
 FROZEN_DATETIME = timezone.datetime(
     2024, 3, 25, 10, 0, tzinfo=tz.gettz("America/Chicago")
 )
+
+
+class TestPeerReviewNotice(SimpleTestCase):
+    def test_peer_review_notice(self):
+        submission_type = rm.RepositorySubmissionType(name="Report")
+        article = sm.Article(
+            stage=sm.STAGE_PUBLISHED,
+            date_published=FROZEN_DATETIME,
+            peer_reviewed=True,
+        )
+        for preprint, expected in (
+            (rm.Preprint(), "This is a Report and has not been peer reviewed."),
+            (
+                rm.Preprint(submission_type=submission_type),
+                "This is a Report and has not been peer reviewed.",
+            ),
+            (
+                rm.Preprint(submission_type=submission_type, article=article),
+                "This is a Report and has a peer-reviewed published version.",
+            ),
+            (
+                rm.Preprint(
+                    submission_type=rm.RepositorySubmissionType(
+                        name="Report", hide_peer_review_notice=True
+                    ),
+                    article=article,
+                ),
+                "This is a Report.",
+            ),
+        ):
+            with self.subTest(expected=expected):
+                notice = render_to_string(
+                    "common/repository/peer_review_notice.html",
+                    {"preprint": preprint, "object_name": "Report"},
+                )
+                self.assertEqual(notice.strip(), expected)
 
 
 class TestViews(TestCase):
