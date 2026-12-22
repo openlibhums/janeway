@@ -36,6 +36,13 @@ Usage:
         Array.from(checkboxes).forEach(checkbox => {
           checkbox.checked = checked;
         });
+        if (window.$ && window.$.fn && window.$.fn.dataTable) {
+          fieldset.querySelectorAll('table').forEach(table => {
+            if (window.$.fn.dataTable.isDataTable(table)) {
+              window.$(table).DataTable().$('input[type="checkbox"]').prop('checked', checked);
+            }
+          });
+        }
     }
     const selectAll = document.querySelector('#{{ pid }} .selectall');
     selectAll.addEventListener('click', toggleInputsInFieldset);
