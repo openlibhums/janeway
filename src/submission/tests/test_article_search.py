@@ -105,6 +105,7 @@ class ArticleSearchTests(TransactionTestCase):
             journal=self.journal_one,
             title="This article should not appear",
             date_published=FROZEN_DATETIME_2020,
+            stage=models.STAGE_PUBLISHED,
         )
         file_obj = File.objects.create(article_id=article.pk)
         create_galley(article, file_obj)
@@ -124,6 +125,24 @@ class ArticleSearchTests(TransactionTestCase):
         result = [a for a in queryset]
 
         self.assertEqual(result, [article])
+
+        metadata_article = models.Article.objects.create(
+            journal=self.journal_one,
+            title="A guide to turbo lifts",
+            date_published=FROZEN_DATETIME_2020,
+            stage=models.STAGE_PUBLISHED,
+        )
+        search_filters["title"] = True
+        self.assertCountEqual(
+            models.Article.objects.search(needle, search_filters),
+            [article, metadata_article],
+        )
+
+        create_galley(metadata_article)
+        self.assertCountEqual(
+            models.Article.objects.search(needle, search_filters),
+            [article, metadata_article],
+        )
 
     @override_settings(ENABLE_FULL_TEXT_SEARCH=True)
     def test_article_search_abstract(self):

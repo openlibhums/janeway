@@ -594,9 +594,9 @@ class SearchVector(DjangoSearchVector):
         """
         pass
 
-    # Override template to ignore function
+    # Use the stored vector, treating missing contents as an empty vector.
     function = None
-    template = "%(expressions)s"
+    template = "COALESCE(%(expressions)s, ''::tsvector)"
 
 
 def search_model_admin(request, model, q=None, queryset=None):
