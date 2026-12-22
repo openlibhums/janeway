@@ -5,15 +5,42 @@
 <script type="text/javascript">
 
 $(document).ready(function() {
-  '{{ target }}'.split(' ').forEach(target => {
-    $(target).DataTable({
-      "lengthMenu": [[25, 50, 10, 5, -1], [25, 50, 10, 5, "All"]],
-      {% if hide_length %}"bLengthChange": false,{% endif %}
-      {% if hide_page %}"bPaginate": false,{% endif %}
-      {% if sort and order %}"order": [[ {{ sort }}, "{{ order }}" ]],{% endif %}
-      {% if sort_list %}"order": [{{ sort_list }}],{% endif %}
-      {% if disable_ordering %}"ordering": false,{% endif %}
-      {% if page_length %}"pageLength": {{ page_length }},{% endif %}
+  '{{ target }}'.split(' ').filter(Boolean).forEach(target => {
+    $(target).each(function() {
+      const table = $(this).DataTable({
+        "lengthMenu": [[25, 50, 10, 5, -1], [25, 50, 10, 5, "All"]],
+        {% if hide_length %}"bLengthChange": false,{% endif %}
+        {% if hide_page %}"bPaginate": false,{% endif %}
+        {% if sort and order %}"order": [[ {{ sort }}, "{{ order }}" ]],{% endif %}
+        {% if sort_list %}"order": [{{ sort_list }}],{% endif %}
+        {% if disable_ordering %}"ordering": false,{% endif %}
+        {% if page_length %}"pageLength": {{ page_length }},{% endif %}
+      });
+      const form = this.closest('form');
+      if (form) {
+        $(form).on('change', 'input[type="radio"]', function() {
+          const selected = this;
+          if (!selected.checked || !selected.name) {
+            return;
+          }
+          table.$('input[type="radio"]').each(function() {
+            if (this !== selected && this.name === selected.name) {
+              this.checked = false;
+            }
+          });
+        });
+        form.addEventListener('formdata', function(event) {
+          table.$('input[type="checkbox"], input[type="radio"]').each(function() {
+            if (!this.checked || this.disabled || !this.name || form.contains(this)) {
+              return;
+            }
+            if (this.type === 'radio' && event.formData.has(this.name)) {
+              return;
+            }
+            event.formData.append(this.name, this.value);
+          });
+        });
+      }
     });
   });
 });
