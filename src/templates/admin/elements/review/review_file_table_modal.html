@@ -1,16 +1,19 @@
+{% load i18n %}
 {% if review.review_file %}
     <div class="content">
 
         <table class="scroll small">
             <tr>
                 <th>ID</th>
-                <th>Name</th>
+                <th>{% trans "Label" %}</th>
+                <th>{% trans "Filename" %}</th>
                 <th>Download</th>
                 <th>Replace</th>
             </tr>
             <tr>
                 <td>{{ review.review_file.pk }}</td>
-                <td>{{ review.review_file.original_filename }}</td>
+                <td class="wrap-long-text">{{ review.review_file.label|default:_("No label") }}</td>
+                <td class="wrap-long-text">{{ review.review_file.original_filename }}</td>
                 <td>
                     <a href="{% url 'editor_file_download' review.article.id review.review_file.id %}"><i
                             class="fa fa-download">&nbsp;</i></a></td>

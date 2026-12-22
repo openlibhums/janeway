@@ -40,7 +40,7 @@
                     {% can_view_file_history file article as can_view_file_history_flag %}
                     <tr>
                         <td>{{ file.pk }}</td>
-                        <td class="wrap-long-text">{% if not file.label %}No Label{% endif %}{{ file.label }}</td>
+                        <td class="wrap-long-text">{{ file.label|default:_("No label") }}</td>
                         <td class="wrap-long-text">{{ file }}</td>
                         <td>{% file_type article file %}</td>
                         <td>{{ file.date_uploaded|date:"Y-m-d G:i" }}</td>
