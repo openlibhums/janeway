@@ -875,6 +875,7 @@ class RepositorySubmissionTypeForm(forms.ModelForm):
             "name_plural",
             "slug",
             "pill_colour",
+            "hide_peer_review_notice",
         ]
         help_texts = {
             "slug": (

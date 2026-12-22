@@ -1188,6 +1188,10 @@ class RepositorySubmissionType(models.Model):
     name = models.CharField(max_length=100)
     name_plural = models.CharField(max_length=100)
     slug = models.SlugField(max_length=255, unique=True)
+    hide_peer_review_notice = models.BooleanField(
+        default=False,
+        help_text="Hide the peer review statement for this submission type.",
+    )
     pill_colour = models.CharField(
         max_length=7,
         default="#1e40af",
