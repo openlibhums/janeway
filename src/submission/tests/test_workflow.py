@@ -748,7 +748,7 @@ class SubmissionTests(TestCase):
             "language": "eng",
             "section": self.section_1.pk,
             "license": self.licence.pk,
-            "test_boolean": "on",
+            self.boolean_field.form_field_name: "on",
         }
 
         request = helpers.get_request(journal=self.journal_one)
@@ -779,7 +779,7 @@ class SubmissionTests(TestCase):
             "language": "eng",
             "section": self.section_1.pk,
             "license": self.licence.pk,
-            "test_text": "Sometimes first contact is last contact.",
+            self.text_field.form_field_name: "Sometimes first contact is last contact.",
         }
 
         request = helpers.get_request(journal=self.journal_one)
