@@ -3264,6 +3264,10 @@ class Field(models.Model):
         return "Field: {0} ({1})".format(self.name, self.kind)
 
     @property
+    def form_field_name(self):
+        return f"field_{self.pk}"
+
+    @property
     def object(self):
         if not self.journal:
             return self.press

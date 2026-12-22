@@ -181,18 +181,19 @@ class ArticleInfo(KeywordModelForm, JanewayTranslationModelForm):
             # Add additional fields
             if elements:
                 for element in elements:
+                    field_name = element.form_field_name
                     if element.kind == "text":
-                        self.fields[element.name] = forms.CharField(
+                        self.fields[field_name] = forms.CharField(
                             widget=forms.TextInput(attrs={"div_class": element.width}),
                             required=element.required,
                         )
                     elif element.kind == "textarea":
-                        self.fields[element.name] = forms.CharField(
+                        self.fields[field_name] = forms.CharField(
                             widget=TinyMCE(),
                             required=element.required,
                         )
                     elif element.kind == "date":
-                        self.fields[element.name] = forms.CharField(
+                        self.fields[field_name] = forms.CharField(
                             widget=HTMLDateInput(
                                 attrs={"div_class": element.width},
                             ),
@@ -201,39 +202,39 @@ class ArticleInfo(KeywordModelForm, JanewayTranslationModelForm):
 
                     elif element.kind == "select":
                         choices = render_choices(element.choices)
-                        self.fields[element.name] = forms.ChoiceField(
+                        self.fields[field_name] = forms.ChoiceField(
                             widget=forms.Select(attrs={"div_class": element.width}),
                             choices=choices,
                             required=element.required,
                         )
 
                     elif element.kind == "email":
-                        self.fields[element.name] = forms.EmailField(
+                        self.fields[field_name] = forms.EmailField(
                             widget=forms.TextInput(attrs={"div_class": element.width}),
                             required=element.required,
                         )
                     elif element.kind == "check":
-                        self.fields[element.name] = forms.BooleanField(
+                        self.fields[field_name] = forms.BooleanField(
                             widget=forms.CheckboxInput(attrs={"is_checkbox": True}),
                             required=element.required,
                         )
 
-                    self.fields[element.name].help_text = element.help_text
-                    self.fields[element.name].label = element.name
+                    self.fields[field_name].help_text = element.help_text
+                    self.fields[field_name].label = element.name
 
                     if article:
                         try:
                             check_for_answer = models.FieldAnswer.objects.get(
                                 field=element, article=article
                             )
-                            self.fields[element.name].initial = check_for_answer.answer
+                            self.fields[field_name].initial = check_for_answer.answer
                         except models.FieldAnswer.DoesNotExist:
                             pass
 
                     # if the editor is viewing the page, don't set additional
                     # fields to be required.
                     if editor_view:
-                        self.fields[element.name].required = False
+                        self.fields[field_name].required = False
 
     def save(self, commit=True, request=None):
         article = super(ArticleInfo, self).save(commit=False)
@@ -242,7 +243,7 @@ class ArticleInfo(KeywordModelForm, JanewayTranslationModelForm):
             additional_fields = models.Field.objects.filter(journal=request.journal)
 
             for field in additional_fields:
-                posted_value = request.POST.get(field.name)
+                posted_value = request.POST.get(field.form_field_name)
 
                 # Determine answer depending on field kind
                 if field.kind == "check":

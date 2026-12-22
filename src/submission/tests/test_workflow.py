@@ -4,9 +4,12 @@ __license__ = "AGPL v3"
 __maintainer__ = "Open Library of Humanities"
 
 from mock import Mock
+import json
 import os
 
+from bs4 import BeautifulSoup
 from django.http import Http404
+from django.template.loader import render_to_string
 from django.test import TestCase
 from django.utils import translation, timezone
 from django.urls.base import clear_script_prefix
@@ -748,7 +751,7 @@ class SubmissionTests(TestCase):
             "language": "eng",
             "section": self.section_1.pk,
             "license": self.licence.pk,
-            "test_boolean": "on",
+            self.boolean_field.form_field_name: "on",
         }
 
         request = helpers.get_request(journal=self.journal_one)
@@ -779,7 +782,7 @@ class SubmissionTests(TestCase):
             "language": "eng",
             "section": self.section_1.pk,
             "license": self.licence.pk,
-            "test_text": "Sometimes first contact is last contact.",
+            self.text_field.form_field_name: "Sometimes first contact is last contact.",
         }
 
         request = helpers.get_request(journal=self.journal_one)
@@ -805,3 +808,38 @@ class SubmissionTests(TestCase):
             field_answer.answer,
             "Sometimes first contact is last contact.",
         )
+
+    def test_custom_textarea_renders_valid_tinymce_selector(self):
+        field = models.Field.objects.create(
+            journal=self.journal_one,
+            name="How did you use AI tools (e.g. OpenAI's tools)?",
+            kind="textarea",
+            order=1,
+            required=False,
+        )
+        models.FieldAnswer.objects.create(
+            field=field,
+            article=self.article,
+            answer="For data analysis.",
+        )
+
+        for form_class in (forms.ArticleInfoSubmit, forms.EditArticleMetadata):
+            with self.subTest(form=form_class.__name__):
+                form = form_class(instance=self.article, additional_fields=[field])
+                html = render_to_string(
+                    "admin/elements/submission/additional_fields.html",
+                    {"form": form, "additional_fields": [field]},
+                )
+                soup = BeautifulSoup(html, "html.parser")
+                textarea = soup.find("textarea")
+                label = soup.find("label")
+                field_id = f"id_field_{field.pk}"
+                self.assertEqual(textarea["id"], field_id)
+                self.assertEqual(textarea["name"], field.form_field_name)
+                self.assertEqual(textarea.get_text(), "For data analysis.")
+                self.assertEqual(label["for"], field_id)
+                self.assertEqual(label.get_text(strip=True), field.name)
+                self.assertEqual(
+                    json.loads(textarea["data-mce-conf"])["selector"],
+                    f"#{field_id}",
+                )

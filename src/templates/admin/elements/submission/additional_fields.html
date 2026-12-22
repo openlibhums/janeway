@@ -4,7 +4,7 @@
         <h2>{% trans 'Additional Fields' %}</h2>
     </div>
     {% for additional_field in additional_fields %}
-        {% get_form_field form additional_field.name as field %}
+        {% get_form_field form additional_field.form_field_name as field %}
         <div class="{{ field.field.widget.attrs.div_class }} columns">
             {{ field|foundation }}
         </div>
