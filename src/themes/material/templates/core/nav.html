@@ -48,7 +48,8 @@
                 <li><a href="{% url 'journal_submissions' %}">{% trans "Submission" %}</a></li>
             {% endif %}
             {% if request.journal.nav_contact %}
-                <li><a href="{% url 'contact' %}">{% trans "Contact" %}</a></li>
+                {% url 'contact' as default_contact_url %}
+                <li><a href="{{ journal_settings.general.contact_url|default:default_contact_url }}">{% trans "Contact" %}</a></li>
             {% endif %}
 
             {% for item in navigation_items %}
@@ -121,7 +122,8 @@
                 <li><a href="{% url 'journal_submissions' %}">{% trans "Submission" %}</a></li>
             {% endif %}
             {% if request.journal.nav_contact %}
-                <li><a href="{% url 'contact' %}">{% trans "Contact" %}</a></li>
+                {% url 'contact' as default_contact_url %}
+                <li><a href="{{ journal_settings.general.contact_url|default:default_contact_url }}">{% trans "Contact" %}</a></li>
             {% endif %}
 
             {% for item in navigation_items %}

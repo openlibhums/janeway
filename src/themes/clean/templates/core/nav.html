@@ -79,7 +79,8 @@
               {% endif %}
             {% endfor %}
             {% if request.journal.nav_contact %}
-                <li class="nav-item"><a href="{% url 'contact' %}" class="nav-link">{% trans 'Contact' %}</a></li>{% endif %}
+                {% url 'contact' as default_contact_url %}
+                <li class="nav-item"><a href="{{ journal_settings.general.contact_url|default:default_contact_url }}" class="nav-link">{% trans 'Contact' %}</a></li>{% endif %}
             {% hook 'nav_block' %}
             {% if request.journal.nav_start and not journal_settings.general.disable_journal_submission %}
                 <li class="nav-item"><a href="{% url 'submission_start' %}" class="nav-link">{% trans 'Start Submission' %}</a></li>{% endif %}
