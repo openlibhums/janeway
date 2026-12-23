@@ -245,6 +245,17 @@ class Repository(model_utils.AbstractSiteModel):
         blank=True,
         help_text="Email sent when an author uploads a new version.",
     )
+    update_submission = model_utils.JanewayBleachField(
+        blank=True,
+        default=(
+            "<p>Dear {{ preprint.owner.full_name }},</p>"
+            "<p>Thank you for submitting an update to {{ preprint.title }}. "
+            "Your update is awaiting moderator review.</p>"
+            '<p><a href="{{ url }}">View your pending updates</a>.</p>'
+            "<p>{{ request.repository.name }} Team</p>"
+        ),
+        help_text="Confirmation email sent to the author when an update is submitted.",
+    )
     footer = model_utils.JanewayBleachField(
         blank=True,
         null=True,

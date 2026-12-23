@@ -618,6 +618,7 @@ class RepositoryEmails(RepositoryBase):
             "manager_review_status_change",
             "reviewer_review_status_change",
             "new_version_submitted",
+            "update_submission",
         )
 
         widgets = {
@@ -633,6 +634,7 @@ class RepositoryEmails(RepositoryBase):
             "manager_review_status_change": TinyMCE,
             "reviewer_review_status_change": TinyMCE,
             "new_version_submitted": TinyMCE,
+            "update_submission": TinyMCE,
             "submission_notification_recipients": TableMultiSelectUser(),
         }
 
