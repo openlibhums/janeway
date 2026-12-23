@@ -13,7 +13,8 @@ from django.utils import timezone
 
 from core import models as core_models
 from core import views as core_views
-from utils import orcid
+from utils import orcid, setting_handler
+from utils.shared import clear_cache
 from utils.testing import helpers
 
 
@@ -661,6 +662,45 @@ class ActivateAccountTests(CoreViewTestsWithData):
             self.core_login_with_next,
             response.content.decode(),
         )
+
+
+class ContactNavigationTests(CoreViewTestsWithData):
+    @override_settings(URL_CONFIG="domain")
+    def test_contact_links(self):
+        self.addCleanup(clear_cache)
+        default_url = reverse("contact")
+        custom_url = "/site/contact"
+        for contact_url, nav_contact in (
+            ("", True),
+            (custom_url, True),
+            (custom_url, False),
+            ("", True),
+        ):
+            setting_handler.save_setting(
+                "general", "contact_url", self.journal_one, contact_url
+            )
+            self.journal_one.nav_contact = nav_contact
+            self.journal_one.save(update_fields=["nav_contact"])
+            clear_cache()
+
+            for theme in self.themes:
+                with self.subTest(
+                    theme=theme, contact_url=contact_url, nav_contact=nav_contact
+                ):
+                    response = self.client.get(
+                        "/",
+                        data={"theme": theme},
+                        SERVER_NAME=self.journal_one.domain,
+                    )
+                    count = 1  # Footer link
+                    if nav_contact:
+                        count += 2 if theme == "material" else 1
+                    expected_url = contact_url or default_url
+                    self.assertContains(response, f'href="{expected_url}"', count=count)
+                    if contact_url:
+                        self.assertNotContains(response, f'href="{default_url}"')
+                    else:
+                        self.assertNotContains(response, f'href="{custom_url}"')
 
 
 class ReturnURLTests(CoreViewTestsWithData):

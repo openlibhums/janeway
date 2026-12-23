@@ -61,6 +61,25 @@
             "name": "general"
         },
         "setting": {
+            "description": "URL of a custom Contact page, linked from the footer and the built-in Contact navigation item. Leave blank to use Janeway's contact form.",
+            "is_translatable": false,
+            "name": "contact_url",
+            "pretty_name": "Contact Page URL",
+            "type": "char"
+        },
+        "value": {
+            "default": null
+        },
+        "editable_by": [
+            "editor",
+            "journal-manager"
+        ]
+    },
+    {
+        "group": {
+            "name": "general"
+        },
+        "setting": {
             "description": "Name of the Journal's Publisher. Displayed throughout the site and metadata.",
             "is_translatable": true,
             "name": "publisher_name",

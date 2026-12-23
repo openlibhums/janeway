@@ -93,7 +93,8 @@
             
             {% if request.journal.nav_contact %}
                 <li>
-                    <a href="{% url 'contact' %}">{% trans 'Contact' %}</a>
+                    {% url 'contact' as default_contact_url %}
+                    <a href="{{ journal_settings.general.contact_url|default:default_contact_url }}">{% trans 'Contact' %}</a>
                 </li>
             {% endif %}
             

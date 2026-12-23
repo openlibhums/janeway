@@ -38,6 +38,8 @@
                 {% endif %}>
                 {% trans "Privacy Policy" %}
             </a> </li>
+            {% url 'contact' as default_contact_url %}
+            <li><a href="{{ journal_settings.general.contact_url|default:default_contact_url }}">{% trans "Contact" %}</a></li>
             <li><a href="{% url 'accessibility' %}">{% trans "Accessibility" %}</a></li>
         </ul>
     </div>
