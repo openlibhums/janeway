@@ -165,6 +165,14 @@ def repository_dashboard(request):
         date_submitted__isnull=True,
         repository=request.repository,
     )
+    coauthored_preprints = (
+        models.Preprint.objects.filter(
+            repository=request.repository,
+            preprintauthor__account=request.user,
+        )
+        .exclude(owner=request.user)
+        .select_related("owner")
+    )
 
     if request.POST and "delete" in request.POST:
         preprint_id = request.POST.get("delete")
@@ -200,6 +208,7 @@ def repository_dashboard(request):
     context = {
         "preprints": preprints,
         "incomplete_preprints": incomplete_preprints,
+        "coauthored_preprints": coauthored_preprints,
     }
 
     return render(request, template, context)
