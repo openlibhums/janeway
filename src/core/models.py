@@ -2159,6 +2159,21 @@ class WorkflowElement(models.Model):
         return self.element_name
 
 
+class WorkflowNotification(models.Model):
+    ENTER = "enter"
+    LEAVE = "leave"
+    DIRECTIONS = ((ENTER, "Entering"), (LEAVE, "Leaving"))
+    DEFAULT_TEMPLATE = (
+        "<p>Article {{ article_title }} ({{ article_id }}) has moved from "
+        "{{ stage_from }} to {{ stage_to }} in {{ journal_name }}.</p>"
+    )
+
+    element = models.ForeignKey(WorkflowElement, on_delete=models.CASCADE)
+    user = models.ForeignKey(Account, on_delete=models.CASCADE)
+    direction = models.CharField(max_length=5, choices=DIRECTIONS)
+    template = models.TextField(default=DEFAULT_TEMPLATE)
+
+
 class WorkflowLog(models.Model):
     article = models.ForeignKey(
         "submission.Article",
