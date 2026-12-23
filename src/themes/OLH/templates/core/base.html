@@ -199,11 +199,8 @@
             {% if request.journal.press_image_override %}
                 {% get_alt_text file_path=request.journal.press_image_override default=request.press.name as press_alt %}
                 {% svg_or_image request.journal.press_image_override alt_text=press_alt %}
-            {% elif 'svg' in request.press_cover %}
-                <a href="{% press_url request %}" title="{{ request.press.name }}">
-                    {% svg request.press_cover %}
-                    <span class="sr-only"> {{ request.press.name }}</span>
-                </a>
+            {% elif request.press_cover %}
+                {% include "common/elements/press_footer_logo.html" %}
             {% else %}
                 <a href="https://janeway.systems" title="Janeway">
                     {% svg "static/common/img/sample/janeway.svg" %}

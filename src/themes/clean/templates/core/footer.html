@@ -1,4 +1,3 @@
-{% load svg from press_url %}
 {% load svg_or_image from press_url %}
 {% load i18n %}
 <div class="row">
@@ -6,8 +5,8 @@
         {% if request.journal.press_image_override %}
             {% get_alt_text file_path=request.journal.press_image_override default=request.press.name as press_alt %}
             {% svg_or_image request.journal.press_image_override "img-fluid" alt_text=press_alt %}
-        {% else %}
-            {% svg request.press_cover %}
+        {% elif request.press_cover %}
+            {% include "common/elements/press_footer_logo.html" with image_class="img-fluid" %}
         {% endif %}
     </div>
     <div class="col-md-10">

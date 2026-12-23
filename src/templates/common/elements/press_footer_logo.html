@@ -1,0 +1,10 @@
+{% load press_url svg from press_url %}
+<a href="{% press_url request %}" title="{{ request.press.name }}">
+    {% if request.press_cover|lower|slice:"-4:" == ".svg" %}
+        {% svg request.press_cover %}
+        <span class="sr-only">{{ request.press.name }}</span>
+    {% else %}
+        {% get_alt_text obj=request.press.thumbnail_image default=request.press.name as press_logo_alt %}
+        <img{% if image_class %} class="{{ image_class }}"{% endif %} src="{% url 'press_cover_download' %}" alt="{{ press_logo_alt }}">
+    {% endif %}
+</a>

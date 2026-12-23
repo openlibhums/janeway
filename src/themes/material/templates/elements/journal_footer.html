@@ -1,5 +1,16 @@
+{% load svg_or_image from press_url %}
 <div class="row expanded">
-    <div class="col m10">
+    {% if request.journal.press_image_override or request.press_cover %}
+        <div class="col m2">
+            {% if request.journal.press_image_override %}
+                {% get_alt_text file_path=request.journal.press_image_override default=request.press.name as press_alt %}
+                {% svg_or_image request.journal.press_image_override "responsive-img" alt_text=press_alt %}
+            {% else %}
+                {% include "common/elements/press_footer_logo.html" with image_class="responsive-img" %}
+            {% endif %}
+        </div>
+    {% endif %}
+    <div class="col {% if request.journal.press_image_override or request.press_cover %}m8{% else %}m10{% endif %}">
         <ul class="list-inline bar-sep">
             {% if request.journal.issn %}<li>ISSN: {{ request.journal.issn }}</li>{% endif %}
             {% if request.journal.print_issn %} <li>Print ISSN: {{ request.journal.print_issn }}</li>{% endif %}
