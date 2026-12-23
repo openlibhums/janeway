@@ -7,6 +7,7 @@ from django.conf import settings
 from django.urls.resolvers import NoReverseMatch
 from django.contrib import messages
 from django.utils.text import capfirst
+from django.template import Context, Template
 
 from core import models
 from review.logic import assign_editor
@@ -147,6 +148,50 @@ def log_stage_change(article, next_element, user=None):
         element=next_element,
         user=user,
     )
+
+
+def notify_workflow_change(article, stage_from, stage_to):
+    """Notify recipients when an article enters or leaves a workflow element."""
+    from utils.notify_plugins.notify_email import send_email
+
+    notifications = models.WorkflowNotification.objects.filter(
+        element__journal=article.journal,
+        element__workflow__journal=article.journal,
+        user__is_active=True,
+        user_id__in=models.AccountRole.objects.filter(journal=article.journal).values(
+            "user_id"
+        ),
+    ).select_related("element", "user")
+
+    for notification in notifications:
+        stages = set(notification.element.stages) | {notification.element.stage}
+        entering = stage_from not in stages and stage_to in stages
+        leaving = stage_from in stages and stage_to not in stages
+        if not (
+            (entering and notification.direction == notification.ENTER)
+            or (leaving and notification.direction == notification.LEAVE)
+        ):
+            continue
+
+        context = Context(
+            {
+                "article_title": article.title,
+                "article_id": article.pk,
+                "journal_name": article.journal.name,
+                "stage_from": stage_from,
+                "stage_to": stage_to,
+            }
+        )
+        try:
+            send_email(
+                f"[{article.journal.code}] Workflow Change Notification",
+                notification.user.email,
+                Template(notification.template).render(context),
+                article.journal,
+                None,
+            )
+        except Exception:
+            logger.exception("Could not send workflow notification %s", notification.pk)
 
 
 def set_stage(article):

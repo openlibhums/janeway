@@ -9,6 +9,7 @@ import os
 
 from django import forms
 from django.db.models import Q
+from django.template import Template, TemplateSyntaxError
 from django.utils.datastructures import MultiValueDict
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -620,6 +621,35 @@ class NotificationForm(forms.ModelForm):
                 }
             ),
         }
+
+
+class WorkflowNotificationForm(forms.ModelForm):
+    class Meta:
+        model = models.WorkflowNotification
+        fields = ("element", "direction", "user", "template")
+        help_texts = {
+            "template": (
+                "Available template variables: article_title, article_id, "
+                "journal_name, stage_from and stage_to."
+            ),
+        }
+
+    def __init__(self, *args, journal, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["element"].queryset = journal.workflow().elements.filter(
+            journal=journal
+        )
+        self.fields["user"].queryset = models.Account.objects.filter(
+            pk__in=journal.journal_users(objects=False)
+        )
+
+    def clean_template(self):
+        template = self.cleaned_data["template"]
+        try:
+            Template(template)
+        except TemplateSyntaxError as error:
+            raise forms.ValidationError(str(error))
+        return template
 
 
 class ArticleMetaImageForm(forms.ModelForm):

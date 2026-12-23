@@ -10,6 +10,16 @@ from workflow import views
 
 urlpatterns = [
     re_path(
+        r"^notifications/$",
+        views.manage_workflow_notifications,
+        name="manage_workflow_notifications",
+    ),
+    re_path(
+        r"^notifications/(?P<notification_id>\d+)/$",
+        views.manage_workflow_notifications,
+        name="edit_workflow_notification",
+    ),
+    re_path(
         r"^article/(?P<article_id>\d+)/$",
         views.manage_article_workflow,
         name="manage_article_workflow",

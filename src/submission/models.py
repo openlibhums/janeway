@@ -18,6 +18,7 @@ from django.db import (
     connection,
     DEFAULT_DB_ALIAS,
     models,
+    transaction,
 )
 from django.db.models.query import RawQuerySet
 from django.db.models.sql.query import get_order_dir
@@ -1823,13 +1824,25 @@ class Article(AbstractLastModifiedModel):
             return "Submission Complete"
 
     def save(self, *args, **kwargs):
+        stage_from = None
         if self.pk is not None:
             current_object = Article.objects.get(pk=self.pk)
             if current_object.stage != self.stage:
                 ArticleStageLog.objects.create(
                     article=self, stage_from=current_object.stage, stage_to=self.stage
                 )
+                if (
+                    kwargs.get("update_fields") is None
+                    or "stage" in kwargs["update_fields"]
+                ):
+                    stage_from = current_object.stage
         super(Article, self).save(*args, **kwargs)
+        if stage_from is not None and self.journal_id:
+            stage_to = self.stage
+            transaction.on_commit(
+                lambda: workflow.notify_workflow_change(self, stage_from, stage_to),
+                using=self._state.db,
+            )
 
     def folder_path(self):
         return os.path.join(settings.BASE_DIR, "files", "articles", str(self.pk))
