@@ -1,3 +1,4 @@
+from bs4 import BeautifulSoup
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -100,6 +101,32 @@ class TestJournalSite(TestCase):
         for page in flat_pages_to_test:
             response = self.client.get(reverse(page), SERVER_NAME=self.journal_domain)
             self.assertEqual(response.status_code, 200)
+
+    def test_olh_article_list_filter_form(self):
+        helpers.create_article(
+            journal=self.journal,
+            stage="Published",
+            date_published=timezone.now(),
+        )
+        response = self.client.get(
+            reverse("journal_articles"),
+            data={"theme": "OLH", "paginate_by": 1},
+            SERVER_NAME=self.journal_domain,
+        )
+        self.assertEqual(response.status_code, 200)
+        soup = BeautifulSoup(response.content, "html.parser")
+        forms = soup.select('form[id^="facet_form"]')
+        self.assertEqual(len(forms), 1)
+        self.assertEqual(forms[0]["id"], "facet_form")
+        for selector in (
+            'select[name="order_by"]',
+            'select[name="paginate_by"]',
+            'button[name="page"]',
+        ):
+            controls = soup.select(selector)
+            self.assertTrue(controls)
+            for control in controls:
+                self.assertEqual(control.get("form"), forms[0]["id"])
 
     def test_issue_page(self):
         response = self.client.get(
