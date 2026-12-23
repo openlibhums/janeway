@@ -49,6 +49,7 @@ from security.decorators import (
     article_exists,
     article_stage_accepted_or_later_required,
     article_stage_accepted_or_later_or_staff_required,
+    editor_is_not_author,
     editor_user_required,
     editor_user_required_and_can_see_pii,
     file_edit_user_required,
@@ -2455,6 +2456,7 @@ def submissions(request):
 
 
 @editor_user_required
+@editor_is_not_author
 def manage_article_log(request, article_id):
     """
     Displays a list of article log items.
