@@ -37,6 +37,7 @@ from core.forms.forms import (
     SettingEmailForm,
     SimpleTinyMCEForm,
     UserCreationFormExtended,
+    WorkflowNotificationForm,
     XSLFileForm,
     AltTextForm,
 )

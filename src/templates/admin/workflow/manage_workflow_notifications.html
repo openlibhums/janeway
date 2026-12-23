@@ -1,0 +1,55 @@
+{% extends "admin/core/base.html" %}
+{% load foundation %}
+
+{% block title %}Workflow Notifications{% endblock %}
+{% block title-section %}Workflow Notifications{% endblock %}
+
+{% block breadcrumbs %}
+    {{ block.super }}
+    <li><a href="{% url 'core_manager_index' %}">Manager</a></li>
+    <li><a href="{% url 'manage_workflow_notifications' %}">Workflow Notifications</a></li>
+{% endblock %}
+
+{% block body %}
+    <div class="large-6 columns">
+        <div class="box">
+            <div class="title-area">
+                <h2>Current Notifications</h2>
+                <a href="{% url 'manage_workflow_notifications' %}" class="button">Add Notification</a>
+            </div>
+            <div class="content">
+                <form method="POST">
+                    {% csrf_token %}
+                    <ul class="list-group">
+                        {% for item in notifications %}
+                            <li class="list-group-item">
+                                {{ item.user }} - {{ item.get_direction_display }} {{ item.element }}
+                                <div class="float-right">
+                                    <a href="{% url 'edit_workflow_notification' item.pk %}" class="tiny warning button">Edit</a>
+                                    <button type="submit" class="tiny alert button" name="delete" value="{{ item.pk }}">Delete</button>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="large-6 columns">
+        <form method="POST">
+            {% csrf_token %}
+            <div class="box">
+                <div class="title-area">
+                    <h2>{% if notification %}Edit{% else %}Add{% endif %} Notification</h2>
+                </div>
+                <div class="content">
+                    {% include "elements/forms/errors.html" with form=form %}
+                    {% for field in form %}
+                        {% include "elements/forms/group_field.html" with field=field %}
+                    {% endfor %}
+                    <button type="submit" class="success button">Submit</button>
+                </div>
+            </div>
+        </form>
+    </div>
+{% endblock %}

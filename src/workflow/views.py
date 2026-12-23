@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
+from core import forms, models as core_models
 from security.decorators import editor_user_required, has_journal
 from submission import models as submission_models
 from workflow import logic
@@ -96,4 +97,34 @@ def move_to_next_workflow_element(request, article_id):
         event_logic.Events.ON_WORKFLOW_ELEMENT_COMPLETE,
         task_object=article,
         **workflow_kwargs,
+    )
+
+
+@has_journal
+@editor_user_required
+def manage_workflow_notifications(request, notification_id=None):
+    notifications = core_models.WorkflowNotification.objects.filter(
+        element__journal=request.journal
+    ).select_related("element", "user")
+    notification = None
+    if notification_id:
+        notification = get_object_or_404(notifications, pk=notification_id)
+
+    if request.method == "POST" and "delete" in request.POST:
+        get_object_or_404(notifications, pk=request.POST["delete"]).delete()
+        return redirect("manage_workflow_notifications")
+
+    form = forms.WorkflowNotificationForm(
+        request.POST if request.method == "POST" else None,
+        journal=request.journal,
+        instance=notification,
+    )
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("manage_workflow_notifications")
+
+    return render(
+        request,
+        "workflow/manage_workflow_notifications.html",
+        {"notifications": notifications, "notification": notification, "form": form},
     )
