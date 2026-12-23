@@ -119,6 +119,22 @@ class TestViews(TestCase):
         )
 
     @override_settings(URL_CONFIG="domain")
+    def test_coauthor_cannot_access_preprint_update(self):
+        coauthor = helpers.create_user("coauthor@janeway.systems", is_active=True)
+        self.preprint_one.add_user_as_author(coauthor)
+        self.client.force_login(coauthor)
+
+        path = reverse(
+            "repository_submit_update",
+            kwargs={
+                "preprint_id": self.preprint_one.pk,
+                "action": "metadata_correction",
+            },
+        )
+        response = self.client.post(path, SERVER_NAME=self.server_name)
+        self.assertEqual(response.status_code, 403)
+
+    @override_settings(URL_CONFIG="domain")
     def test_invite_reviewer(self):
         data = {
             "reviewer": self.reviewer.pk,
