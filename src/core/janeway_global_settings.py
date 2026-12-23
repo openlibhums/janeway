@@ -677,6 +677,7 @@ TINYMCE_DEFAULT_CONFIG = {
     "| charmap emoticons "
     "| fullscreen | image media template link anchor codesample "
     "| a11ycheck ltr rtl | code",
+    "license_key": "gpl",
     **TINYMCE_CLIPBOARD_CLEANER,
 }
 
