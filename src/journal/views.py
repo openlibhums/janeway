@@ -2491,13 +2491,19 @@ def manage_article_log(request, article_id):
 
 
 @editor_user_required
+@editor_is_not_author
 def resend_logged_email(request, article_id, log_id):
     article = get_object_or_404(
         submission_models.Article,
         pk=article_id,
         journal=request.journal,
     )
-    log_entry = get_object_or_404(utils_models.LogEntry, pk=log_id)
+    log_entry = get_object_or_404(
+        utils_models.LogEntry,
+        pk=log_id,
+        content_type=ContentType.objects.get_for_model(article),
+        object_id=article.pk,
+    )
     form = forms.ResendEmailForm(log_entry=log_entry)
     close = False
 
