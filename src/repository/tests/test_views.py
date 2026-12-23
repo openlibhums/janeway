@@ -68,6 +68,50 @@ class TestViews(TestCase):
         clear_script_prefix()
 
     @override_settings(URL_CONFIG="domain")
+    def test_submit_metadata_update(self):
+        self.repository.update_submission = (
+            "Update received for {{ new_version.title }}. {{ url }}"
+        )
+        self.repository.save()
+        self.client.force_login(self.preprint_author)
+        path = reverse(
+            "repository_submit_update",
+            kwargs={
+                "preprint_id": self.preprint_one.pk,
+                "action": "metadata_correction",
+            },
+        )
+        response = self.client.post(
+            path,
+            data={"title": "Updated title"},
+            SERVER_NAME=self.server_name,
+        )
+        author_path = reverse(
+            "repository_author_article",
+            kwargs={"preprint_id": self.preprint_one.pk},
+        ) + "#PendingUpdates"
+        self.assertRedirects(response, author_path, fetch_redirect_response=False)
+        self.assertTrue(
+            rm.VersionQueue.objects.filter(
+                preprint=self.preprint_one,
+                title="Updated title",
+                date_decision__isnull=True,
+            ).exists()
+        )
+        self.assertIn(
+            "Your update has been submitted and is awaiting moderator review.",
+            [str(message) for message in response.wsgi_request._messages],
+        )
+        author_email = next(
+            email for email in mail.outbox if self.preprint_author.email in email.to
+        )
+        self.assertIn("Update received for Updated title.", author_email.body)
+        self.assertIn(author_path, author_email.body)
+        self.assertTrue(
+            any(self.repo_manager.email in email.to for email in mail.outbox)
+        )
+
+    @override_settings(URL_CONFIG="domain")
     def test_invite_reviewer(self):
         data = {
             "reviewer": self.reviewer.pk,

@@ -1951,6 +1951,28 @@ def preprint_new_version(**kwargs):
         "types": "Submission",
         "target": preprint,
     }
+    # Confirm receipt of the update to the submitting author.
+    author_url = request.repository.site_url(
+        path=reverse(
+            "repository_author_article",
+            kwargs={"preprint_id": preprint.pk},
+        )
+        + "#PendingUpdates"
+    )
+    email_text = render_template.get_message_content(
+        request,
+        {"preprint": preprint, "new_version": new_version, "url": author_url},
+        request.repository.update_submission,
+        template_is_setting=True,
+    )
+    notify_helpers.send_email_with_body_from_user(
+        request,
+        "{} Update Submission".format(request.repository.object_name),
+        request.user.email,
+        email_text,
+        log_dict=log_dict,
+    )
+
     url = request.repository.site_url(path=reverse("version_queue"))
     # Send an email to the preprint editors
     template = request.repository.new_version_submitted
