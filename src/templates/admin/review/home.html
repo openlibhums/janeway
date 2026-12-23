@@ -52,7 +52,10 @@
                             <td>{{ article.section.name }}</td>
                             <td>{% if article.projected_issue %}{{ article.projected_issue.display_title }}{% else %}
                                 None{% endif %}</td>
-                            {% if journal_settings.general.enable_expanded_review_details %}
+                            {% can_view_review_details article as show_review_details %}
+                            {% if not show_review_details %}
+                                <td>Hidden</td>
+                            {% elif journal_settings.general.enable_expanded_review_details %}
                                 <td>
                                     {% if article.reviewassignment_set.exists or article.revisionrequest_set.exists %}
                                         <table style="width:100%; min-width:230px;"

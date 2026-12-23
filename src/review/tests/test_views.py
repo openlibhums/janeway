@@ -73,6 +73,76 @@ class ReviewTests(TestCase):
             1,
         )
 
+    def test_review_home_hides_expanded_details_from_editor_author(self):
+        article = self.article_review_completed
+        article.stage = submission_models.STAGE_UNDER_REVIEW
+        article.date_accepted = None
+        article.save()
+        review = self.review_assignment_complete
+        review.date_accepted = timezone.now()
+        review.save()
+        review_url = reverse(
+            "review_view_review",
+            kwargs={"article_id": article.pk, "review_id": review.pk},
+        )
+        other_review_url = reverse(
+            "review_view_review",
+            kwargs={
+                "article_id": self.article_under_review.pk,
+                "review_id": self.review_assignment.pk,
+            },
+        )
+        recommendation = f'title="Recommendation: {review.get_decision_display()}"'
+        self.client.force_login(self.editor)
+        self.addCleanup(clear_cache)
+
+        with janeway_setting_override(
+            "general", "enable_expanded_review_details", self.journal_one, True
+        ):
+            clear_cache()
+            url = reverse("review_home")
+            response = self.client.get(url, SERVER_NAME=self.journal_one.domain)
+            self.assertContains(response, review_url)
+            self.assertContains(response, recommendation)
+
+            self.editor.snapshot_as_author(article)
+            response = self.client.get(url, SERVER_NAME=self.journal_one.domain)
+            self.assertNotContains(response, review_url)
+            self.assertNotContains(response, recommendation)
+            self.assertContains(response, other_review_url)
+            self.assertContains(
+                response, reverse("review_in_review", kwargs={"article_id": article.pk})
+            )
+
+            review_models.EditorOverride.objects.create(
+                article=article, editor=self.editor
+            )
+            response = self.client.get(url, SERVER_NAME=self.journal_one.domain)
+            self.assertContains(response, review_url)
+            self.assertContains(response, recommendation)
+
+    def test_review_home_hides_completed_count_from_editor_author(self):
+        article = self.article_review_completed
+        article.stage = submission_models.STAGE_UNDER_REVIEW
+        article.date_accepted = None
+        article.save()
+        self.client.force_login(self.editor)
+        self.addCleanup(clear_cache)
+
+        with janeway_setting_override(
+            "general", "enable_expanded_review_details", self.journal_one, False
+        ):
+            clear_cache()
+            url = reverse("review_home")
+            count = f"<td>{article.completed_reviews.count()} Complete</td>"
+            response = self.client.get(url, SERVER_NAME=self.journal_one.domain)
+            self.assertContains(response, count)
+
+            self.editor.snapshot_as_author(article)
+            response = self.client.get(url, SERVER_NAME=self.journal_one.domain)
+            self.assertNotContains(response, count)
+            self.assertContains(response, "<td>0 Complete</td>")
+
     def test_review_assignment_form_valid(self):
         data = {
             "visibility": "double-blind",

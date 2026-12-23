@@ -8,6 +8,11 @@ from submission import models as submission_models
 from utils import setting_handler
 
 
+def can_view_review_details(user, article):
+    """Check for an authorship conflict, respecting an editor override."""
+    return user not in article.author_accounts or article.editor_override(user)
+
+
 def can_edit_file(request, user, file_object, article):
     if user.is_anonymous:
         return False
