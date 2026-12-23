@@ -3662,6 +3662,28 @@ class TestSecurity(TestCase):
             func.called, "editor_is_not_author wrongly blocks editor from content"
         )
 
+    def test_editor_author_article_log_access(self):
+        article = self.article_in_review
+        self.client.force_login(self.editor)
+        url = reverse("manage_article_log", kwargs={"article_id": article.pk})
+        response = self.client.get(url, SERVER_NAME=article.journal.domain)
+        self.assertEqual(response.status_code, 200)
+
+        self.editor.snapshot_as_author(article)
+        response = self.client.get(url, SERVER_NAME=article.journal.domain)
+        self.assertRedirects(
+            response,
+            reverse(
+                "review_warning",
+                kwargs={"article_id": article.pk, "decision": "review"},
+            ),
+            fetch_redirect_response=False,
+        )
+
+        review_models.EditorOverride.objects.create(article=article, editor=self.editor)
+        response = self.client.get(url, SERVER_NAME=article.journal.domain)
+        self.assertEqual(response.status_code, 200)
+
     def test_section_editor_can_access_assigned_article(self):
         func = Mock()
         decorated_func = decorators.editor_user_required(func)
