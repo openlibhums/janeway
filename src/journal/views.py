@@ -49,6 +49,7 @@ from security.decorators import (
     article_exists,
     article_stage_accepted_or_later_required,
     article_stage_accepted_or_later_or_staff_required,
+    editor_is_not_author,
     editor_user_required,
     editor_user_required_and_can_see_pii,
     file_edit_user_required,
@@ -2455,6 +2456,7 @@ def submissions(request):
 
 
 @editor_user_required
+@editor_is_not_author
 def manage_article_log(request, article_id):
     """
     Displays a list of article log items.
@@ -2489,13 +2491,19 @@ def manage_article_log(request, article_id):
 
 
 @editor_user_required
+@editor_is_not_author
 def resend_logged_email(request, article_id, log_id):
     article = get_object_or_404(
         submission_models.Article,
         pk=article_id,
         journal=request.journal,
     )
-    log_entry = get_object_or_404(utils_models.LogEntry, pk=log_id)
+    log_entry = get_object_or_404(
+        utils_models.LogEntry,
+        pk=log_id,
+        content_type=ContentType.objects.get_for_model(article),
+        object_id=article.pk,
+    )
     form = forms.ResendEmailForm(log_entry=log_entry)
     close = False
 
