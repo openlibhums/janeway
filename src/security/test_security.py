@@ -29,6 +29,7 @@ from repository import models as repository_models
 from press import models as press_models
 from utils.install import update_xsl_files, update_settings
 from utils import setting_handler
+from utils.models import LogEntry
 from utils.testing import context_managers, helpers
 
 
@@ -3683,6 +3684,40 @@ class TestSecurity(TestCase):
         review_models.EditorOverride.objects.create(article=article, editor=self.editor)
         response = self.client.get(url, SERVER_NAME=article.journal.domain)
         self.assertEqual(response.status_code, 200)
+
+    def test_editor_author_logged_email_access(self):
+        article = self.article_in_review
+        entry = LogEntry.objects.create(target=article, is_email=True)
+        self.client.force_login(self.editor)
+        url = reverse(
+            "manage_resend_logged_email",
+            kwargs={"article_id": article.pk, "log_id": entry.pk},
+        )
+        response = self.client.get(url, SERVER_NAME=article.journal.domain)
+        self.assertEqual(response.status_code, 200)
+
+        self.editor.snapshot_as_author(article)
+        response = self.client.get(url, SERVER_NAME=article.journal.domain)
+        self.assertRedirects(
+            response,
+            reverse(
+                "review_warning",
+                kwargs={"article_id": article.pk, "decision": "review"},
+            ),
+            fetch_redirect_response=False,
+        )
+
+        response = self.client.get(
+            reverse(
+                "manage_resend_logged_email",
+                kwargs={
+                    "article_id": self.article_review_completed.pk,
+                    "log_id": entry.pk,
+                },
+            ),
+            SERVER_NAME=article.journal.domain,
+        )
+        self.assertEqual(response.status_code, 404)
 
     def test_section_editor_can_access_assigned_article(self):
         func = Mock()
