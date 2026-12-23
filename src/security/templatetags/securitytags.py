@@ -115,3 +115,8 @@ def can_see_pii_tag(context, article):
         return True
     else:
         return False
+
+
+@register.simple_tag(takes_context=True)
+def can_view_review_details(context, article):
+    return logic.can_view_review_details(context["request"].user, article)

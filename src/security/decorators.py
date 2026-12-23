@@ -24,6 +24,7 @@ from security.logic import (
     can_see_pii,
     can_view_file,
     can_view_file_history,
+    can_view_review_details,
     is_data_figure_file,
 )
 from utils import setting_handler
@@ -99,9 +100,7 @@ def editor_is_not_author(func):
 
         article = get_object_or_404(models.Article, pk=article_id)
 
-        if request.user in article.author_accounts and not article.editor_override(
-            request.user
-        ):
+        if not can_view_review_details(request.user, article):
             return redirect(
                 reverse(
                     "review_warning",
