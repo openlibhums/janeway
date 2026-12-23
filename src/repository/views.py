@@ -268,11 +268,17 @@ def repository_submit_update(request, preprint_id, action):
                 },
             )
 
+            messages.add_message(
+                request,
+                messages.SUCCESS,
+                _("Your update has been submitted and is awaiting moderator review."),
+            )
             return redirect(
                 reverse(
                     "repository_author_article",
                     kwargs={"preprint_id": preprint.pk},
                 )
+                + "#PendingUpdates"
             )
 
     template = "admin/repository/submit_update.html"
