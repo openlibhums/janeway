@@ -2,7 +2,7 @@
 
 {% block title %}Preprints Dashboard{% endblock %}
 {% block title-section %}Preprints Dashboard{% endblock %}
-{% block title-sub %}Listed below are the preprints for which you are registered as the submitting author.{% endblock %}
+{% block title-sub %}Listed below are the {{ request.repository.object_name_plural }} for which you are registered as the submitting author or a co-author.{% endblock %}
 {% load files %}
 
 {% block breadcrumbs %}
@@ -43,6 +43,44 @@
                         <td>{{ preprint.comment_set.all|length }}</td>
                     </tr>
                 {% empty %}
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="box">
+        <div class="title-area">
+            <h2>Co-Authored {{ request.repository.object_name_plural }}</h2>
+        </div>
+        <div class="content">
+            <table class="scroll">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Owner</th>
+                        <th>Date Submitted</th>
+                        <th>Decision</th>
+                        <th>Date Published</th>
+                        <th>Views</th>
+                        <th>Downloads</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for preprint in coauthored_preprints %}
+                    <tr>
+                        <td>{{ preprint.pk }}</td>
+                        <td>{{ preprint.title }}</td>
+                        <td>{{ preprint.owner.full_name }}</td>
+                        <td>{{ preprint.date_submitted|default_if_none:"N/a" }}</td>
+                        <td>{% if preprint.date_accepted %}Accepted{% elif preprint.date_declined %}Rejected{% elif not preprint.date_submitted %}Not Submitted{% else %}Under Consideration{% endif %}</td>
+                        <td>{{ preprint.date_published|default_if_none:"N/a" }}</td>
+                        <td>{{ preprint.views.count }}</td>
+                        <td>{{ preprint.downloads.count }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="8">No co-authored {{ request.repository.object_name_plural }}.</td></tr>
                 {% endfor %}
                 </tbody>
             </table>

@@ -68,6 +68,73 @@ class TestViews(TestCase):
         clear_script_prefix()
 
     @override_settings(URL_CONFIG="domain")
+    def test_dashboard_lists_coauthored_preprints(self):
+        coauthor = helpers.create_user("coauthor@janeway.systems", is_active=True)
+        self.preprint_one.add_user_as_author(coauthor)
+        owned = helpers.create_preprint(
+            self.repository, coauthor, self.subject, title="Owned Preprint"
+        )
+        unrelated = helpers.create_preprint(
+            self.repository,
+            self.preprint_author,
+            self.subject,
+            title="Unrelated Preprint",
+        )
+        other_repository, other_subject = helpers.create_repository(
+            self.press, [], [], domain="other.repo.test.com"
+        )
+        other = helpers.create_preprint(
+            other_repository,
+            self.preprint_author,
+            other_subject,
+            title="Other Preprint",
+        )
+        other.add_user_as_author(coauthor)
+        draft = rm.Preprint.objects.create(
+            repository=self.repository,
+            owner=self.preprint_author,
+            title="Co-authored Draft",
+        )
+        draft.add_user_as_author(coauthor)
+
+        self.client.force_login(coauthor)
+        response = self.client.get(
+            reverse("repository_dashboard"), SERVER_NAME=self.server_name
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertQuerysetEqual(response.context["preprints"], [owned])
+        self.assertQuerysetEqual(
+            response.context["coauthored_preprints"],
+            [self.preprint_one, draft],
+            ordered=False,
+        )
+        self.assertContains(response, "Co-Authored Preprints")
+        self.assertContains(response, f"<td>{self.preprint_one.title}</td>", html=True)
+        self.assertContains(response, "Not Submitted")
+        self.assertNotContains(response, unrelated.title)
+        self.assertNotContains(response, other.title)
+        self.assertNotContains(
+            response, reverse("repository_author_article", args=[self.preprint_one.pk])
+        )
+
+    @override_settings(URL_CONFIG="domain")
+    def test_coauthor_cannot_access_preprint_update(self):
+        coauthor = helpers.create_user("coauthor@janeway.systems", is_active=True)
+        self.preprint_one.add_user_as_author(coauthor)
+        self.client.force_login(coauthor)
+
+        path = reverse(
+            "repository_submit_update",
+            kwargs={
+                "preprint_id": self.preprint_one.pk,
+                "action": "metadata_correction",
+            },
+        )
+        response = self.client.post(path, SERVER_NAME=self.server_name)
+        self.assertEqual(response.status_code, 403)
+
+    @override_settings(URL_CONFIG="domain")
     def test_invite_reviewer(self):
         data = {
             "reviewer": self.reviewer.pk,
