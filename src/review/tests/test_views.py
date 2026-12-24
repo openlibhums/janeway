@@ -185,6 +185,45 @@ class ReviewTests(TestCase):
         self.assertFalse(error)
         os.unlink(path)
 
+    def test_csv_reviewer_import_splits_interests(self):
+        request = self.setup_request_object()
+
+        csv_content = "{}\n{}".format(
+            self.reviewer_csv_header_row.decode("utf-8"),
+            "Ms,Inter,,Ested,interested@janeway.systems,Dept,Inst,GB,"
+            "statistics;oncology,Test Reason",
+        )
+        self.test_csv = SimpleUploadedFile(
+            "test_reviewer_file.csv", bytes(csv_content.encode("utf-8"))
+        )
+        filename, path = files.save_file_to_temp(self.test_csv)
+
+        details_form = forms.BulkReviewAssignmentForm(
+            {
+                "visibility": "double-blind",
+                "form": self.review_form,
+                "date_due": "2023-01-01",
+            }
+        )
+        details_form.is_valid()
+
+        reviewers, error = logic.process_reviewer_csv(
+            path,
+            request,
+            self.article_under_review,
+            details_form,
+        )
+        os.unlink(path)
+
+        self.assertFalse(error)
+        reviewer = core_models.Account.objects.get(
+            email="interested@janeway.systems",
+        )
+        self.assertEqual(
+            sorted(interest.name for interest in reviewer.interest.all()),
+            ["oncology", "statistics"],
+        )
+
     def test_csv_reviewer_import_bad(self):
         # create a fake request object
         request = self.setup_request_object()

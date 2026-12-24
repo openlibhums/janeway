@@ -928,8 +928,7 @@ def process_reviewer_csv(path, request, article, form):
                 )
 
             try:
-                review_interests = row.get("interests")
-                re.split("[,;]+", review_interests)
+                review_interests = re.split("[,;]+", row.get("interests"))
             except (IndexError, AttributeError):
                 review_interests = []
 
