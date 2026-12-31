@@ -45,7 +45,13 @@ class Command(BaseCommand):
         for plugin in plugin_dirs:
             logger.debug("Checking plugin {0}".format(plugin))
             plugin_module_name = "plugins.{0}.plugin_settings".format(plugin)
-            plugin_settings = import_module(plugin_module_name)
+            try:
+                plugin_settings = import_module(plugin_module_name)
+            except ModuleNotFoundError as e:
+                if plugin_name or e.name != plugin_module_name:
+                    raise
+                logger.warning("Skipping {0}: no plugin_settings".format(plugin))
+                continue
             plugin_settings.install()
 
         for plugin in homepage_dirs:
